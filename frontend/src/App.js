@@ -215,24 +215,13 @@ function Home() {
             </div>
 
             {/* Right Visual - Smart Fridge Image */}
-            <div className="relative">
+            <div className="relative flex justify-center items-center">
               <img 
-                src="https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?w=800&q=80"
-                alt="Smart Fridge"
-                className="w-full h-auto rounded-3xl shadow-2xl object-cover"
+                src="https://customer-assets.emergentagent.com/job_fridge-iq-smart/artifacts/m2z8k8zr_frigde.png"
+                alt="Smart Fridge with AI"
+                className="w-full h-auto rounded-3xl shadow-2xl object-contain"
                 style={{ maxHeight: '600px' }}
               />
-
-              {/* Floating Stats */}
-              <div className="absolute -bottom-6 -left-6 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-4 shadow-2xl border border-green-400">
-                <p className="text-green-100 text-xs mb-1">Fresh Items</p>
-                <p className="text-3xl font-bold text-white">28</p>
-              </div>
-
-              <div className="absolute -top-6 -right-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-4 shadow-2xl border border-blue-400">
-                <p className="text-blue-100 text-xs mb-1">Money Saved</p>
-                <p className="text-3xl font-bold text-white">$240</p>
-              </div>
             </div>
           </div>
         </div>
