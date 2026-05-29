@@ -15,20 +15,17 @@ import {
   Apple,
   Salad,
   ShoppingBag,
-  HelpCircle
+  HelpCircle,
+  Menu,
+  X
 } from 'lucide-react';
 
 function Dashboard() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [theme, setTheme] = useState('dark');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const inventoryRef = useRef(null);
   const alertsRef = useRef(null);
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    setTheme(savedTheme);
-  }, []);
 
   const [inventory, setInventory] = useState({
     fruits: [
@@ -84,14 +81,19 @@ function Dashboard() {
   ];
 
   const handleMenuClick = (item) => {
+    setSidebarOpen(false); // Close sidebar on mobile after click
     if (item.path) {
       navigate(item.path);
     } else if (item.id === 'inventory') {
       setActiveTab(item.id);
-      inventoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        inventoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
     } else if (item.id === 'alerts') {
       setActiveTab(item.id);
-      alertsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        alertsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
     } else {
       setActiveTab(item.id);
     }
@@ -112,19 +114,19 @@ function Dashboard() {
   };
 
   const CategoryCard = ({ title, items, icon: Icon, color, showAddBtn }) => (
-    <div className="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-gray-600 transition">
+    <div className="bg-gray-800 rounded-xl p-4 sm:p-6 border border-gray-700 hover:border-gray-600 transition">
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-3">
-          <div className={`p-2 rounded-lg ${color}`}>
-            <Icon className="w-5 h-5 text-white" />
+        <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
+          <div className={`p-2 rounded-lg ${color} flex-shrink-0`}>
+            <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </div>
-          <h3 className="text-lg font-semibold text-white">{title}</h3>
-          <span className="text-xs text-gray-400">({items.length})</span>
+          <h3 className="text-base sm:text-lg font-semibold text-white truncate">{title}</h3>
+          <span className="text-xs text-gray-400 flex-shrink-0">({items.length})</span>
         </div>
         {showAddBtn && (
           <button
             onClick={addAnonymousItem}
-            className="p-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition"
+            className="p-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition flex-shrink-0"
             data-testid="add-anonymous-item-btn"
           >
             <Plus className="w-4 h-4" />
@@ -138,14 +140,14 @@ function Dashboard() {
           items.map(item => (
             <div
               key={item.id}
-              className="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700"
+              className="flex justify-between items-center p-2 sm:p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700 gap-2"
             >
-              <div>
-                <p className="text-sm font-medium text-white">{item.name}</p>
-                <p className="text-xs text-gray-400">Qty: {item.quantity} | Exp: {item.expiry}</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-white truncate">{item.name}</p>
+                <p className="text-xs text-gray-400 truncate">Qty: {item.quantity} | Exp: {item.expiry}</p>
               </div>
               <span
-                className={`px-2 py-1 text-xs rounded-full ${
+                className={`px-2 py-1 text-xs rounded-full flex-shrink-0 ${
                   item.status === 'fresh'
                     ? 'bg-green-500/20 text-green-400'
                     : item.status === 'expiring'
@@ -163,10 +165,23 @@ function Dashboard() {
   );
 
   return (
-    <div className="flex h-screen bg-gray-900 text-white">
+    <div className="flex h-screen bg-gray-900 text-white overflow-hidden">
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div 
+          className="lg:hidden fixed inset-0 bg-black/50 z-40"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-64 bg-gray-800 border-r border-gray-700 flex flex-col">
-        <div className="p-6 border-b border-gray-700">
+      <aside className={`
+        fixed lg:relative lg:translate-x-0 z-50 lg:z-auto
+        w-64 h-full bg-gray-800 border-r border-gray-700 flex flex-col
+        transition-transform duration-300
+        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+      `}>
+        <div className="p-4 sm:p-6 border-b border-gray-700 flex items-center justify-between">
           <Link to="/">
             <img 
               src="https://customer-assets.emergentagent.com/job_fridge-iq-smart/artifacts/jdv4mlu2_Fridge%20IQ%20Text-white.png" 
@@ -174,9 +189,15 @@ function Dashboard() {
               className="h-10 w-auto cursor-pointer hover:opacity-80 transition"
             />
           </Link>
+          <button 
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden p-2 text-gray-400 hover:text-white"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
-        <nav className="flex-1 p-4 space-y-2">
+        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -211,81 +232,92 @@ function Dashboard() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        <div className="p-8">
+      <main className="flex-1 overflow-auto w-full">
+        <div className="p-4 sm:p-6 lg:p-8">
           {/* Header */}
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-3xl font-bold mb-2">Dashboard</h1>
-              <p className="text-gray-400">Overview your fridge</p>
+          <div className="flex items-center justify-between mb-6 lg:mb-8 gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              {/* Mobile menu button */}
+              <button 
+                onClick={() => setSidebarOpen(true)}
+                className="lg:hidden p-2 bg-gray-800 rounded-lg text-white flex-shrink-0"
+                data-testid="open-sidebar-btn"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+              <div className="min-w-0">
+                <h1 className="text-2xl sm:text-3xl font-bold mb-1">Dashboard</h1>
+                <p className="text-sm sm:text-base text-gray-400">Overview your fridge</p>
+              </div>
             </div>
-            <div className="flex items-center space-x-4">
-              <div className="relative">
+            <div className="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
+              <div className="relative hidden md:block">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search items..."
-                  className="pl-10 pr-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="pl-10 pr-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 w-40 lg:w-auto"
                 />
               </div>
-              <div className="flex items-center space-x-2">
-                <Bell className="w-6 h-6 text-gray-400 cursor-pointer hover:text-white" />
-                <div className="flex items-center space-x-2 cursor-pointer hover:bg-gray-800 rounded-lg px-3 py-2 transition">
-                  <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                    <User className="w-5 h-5 text-white" />
-                  </div>
-                  <span className="text-sm">Hello, User</span>
+              <button className="md:hidden p-2 bg-gray-800 rounded-lg">
+                <Search className="w-5 h-5 text-gray-400" />
+              </button>
+              <Bell className="w-5 h-5 sm:w-6 sm:h-6 text-gray-400 cursor-pointer hover:text-white" />
+              <div className="flex items-center space-x-2 cursor-pointer hover:bg-gray-800 rounded-lg px-2 sm:px-3 py-2 transition">
+                <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <User className="w-5 h-5 text-white" />
                 </div>
+                <span className="text-sm hidden sm:inline">Hello, User</span>
               </div>
             </div>
           </div>
 
           {/* Stats Grid - 3 boxes */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="bg-gradient-to-br from-green-500/20 to-green-600/20 border border-green-500/30 rounded-xl p-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-6 lg:mb-8">
+            <div className="bg-gradient-to-br from-green-500/20 to-green-600/20 border border-green-500/30 rounded-xl p-4 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
+                <div className="min-w-0">
                   <p className="text-green-300 text-sm mb-1">Fresh Items</p>
-                  <p className="text-3xl font-bold text-white">{stats.fresh}</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-white">{stats.fresh}</p>
                   <p className="text-xs text-green-300 mt-1">within 30 days</p>
                 </div>
-                <Package className="w-12 h-12 text-green-400" />
+                <Package className="w-8 h-8 sm:w-12 sm:h-12 text-green-400 flex-shrink-0" />
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-orange-500/20 to-orange-600/20 border border-orange-500/30 rounded-xl p-6">
+            <div className="bg-gradient-to-br from-orange-500/20 to-orange-600/20 border border-orange-500/30 rounded-xl p-4 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
+                <div className="min-w-0">
                   <p className="text-orange-300 text-sm mb-1">Expiring Soon</p>
-                  <p className="text-3xl font-bold text-white">{stats.expiring}</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-white">{stats.expiring}</p>
                   <p className="text-xs text-orange-300 mt-1">within 3 days</p>
                 </div>
-                <AlertTriangle className="w-12 h-12 text-orange-400" />
+                <AlertTriangle className="w-8 h-8 sm:w-12 sm:h-12 text-orange-400 flex-shrink-0" />
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-blue-500/20 to-blue-600/20 border border-blue-500/30 rounded-xl p-6">
+            <div className="bg-gradient-to-br from-blue-500/20 to-blue-600/20 border border-blue-500/30 rounded-xl p-4 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
+                <div className="min-w-0">
                   <p className="text-blue-300 text-sm mb-1">Low Stock</p>
-                  <p className="text-3xl font-bold text-white">{stats.lowStock}</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-white">{stats.lowStock}</p>
                   <p className="text-xs text-blue-300 mt-1">Need to restock</p>
                 </div>
-                <TrendingDown className="w-12 h-12 text-blue-400" />
+                <TrendingDown className="w-8 h-8 sm:w-12 sm:h-12 text-blue-400 flex-shrink-0" />
               </div>
             </div>
           </div>
 
           {/* Main Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
             {/* Inventory Overview - 4 Categories */}
             <div className="lg:col-span-2" ref={inventoryRef}>
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-semibold">Inventory Overview</h2>
+                <h2 className="text-xl sm:text-2xl font-semibold">Inventory Overview</h2>
                 <button className="text-green-400 hover:text-green-300 text-sm">View All</button>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <CategoryCard
                   title="Fruits"
                   items={inventory.fruits}
@@ -318,39 +350,39 @@ function Dashboard() {
             </div>
 
             {/* Right Column */}
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               {/* Alerts */}
-              <div className="bg-gray-800 rounded-xl p-6" ref={alertsRef}>
+              <div className="bg-gray-800 rounded-xl p-4 sm:p-6" ref={alertsRef}>
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-semibold">Alerts</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold">Alerts</h2>
                   <button className="text-green-400 hover:text-green-300 text-sm">View All</button>
                 </div>
                 <div className="space-y-3">
                   {alerts.map((alert) => (
                     <div 
                       key={alert.id} 
-                      className={`p-4 rounded-lg ${
+                      className={`p-3 sm:p-4 rounded-lg ${
                         alert.severity === 'urgent' 
                           ? 'bg-red-500/10 border border-red-500/30' 
                           : 'bg-yellow-500/10 border border-yellow-500/30'
                       }`}
                     >
                       <div className="flex items-start space-x-3">
-                        <div className={`p-2 rounded-full ${
+                        <div className={`p-2 rounded-full flex-shrink-0 ${
                           alert.severity === 'urgent' ? 'bg-red-500/20' : 'bg-yellow-500/20'
                         }`}>
                           <AlertTriangle className={`w-4 h-4 ${
                             alert.severity === 'urgent' ? 'text-red-400' : 'text-yellow-400'
                           }`} />
                         </div>
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-white">{alert.message}</p>
                           <p className="text-xs text-gray-400 mt-1">{alert.detail}</p>
                           <button className="mt-2 px-3 py-1 bg-white text-gray-900 rounded text-xs font-medium hover:bg-gray-100">
                             Mark
                           </button>
                         </div>
-                        <span className="text-xs text-gray-400">{alert.time}</span>
+                        <span className="text-xs text-gray-400 flex-shrink-0">{alert.time}</span>
                       </div>
                     </div>
                   ))}
@@ -362,14 +394,14 @@ function Dashboard() {
                   <p className="text-xs text-gray-400 mb-4">Eco price bundle</p>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-gray-700 rounded-lg p-3 text-center">
-                      <p className="text-lg font-bold">Yogurt</p>
-                      <p className="text-xl font-bold text-white">₹53</p>
+                      <p className="text-base sm:text-lg font-bold">Yogurt</p>
+                      <p className="text-lg sm:text-xl font-bold text-white">₹53</p>
                       <p className="text-xs text-gray-400">1.6 mm delivery</p>
                       <button className="mt-2 w-full py-1 bg-purple-500 hover:bg-purple-600 text-white rounded text-sm">Select</button>
                     </div>
                     <div className="bg-gray-700 rounded-lg p-3 text-center">
-                      <p className="text-lg font-bold">Bread</p>
-                      <p className="text-xl font-bold text-white">₹91</p>
+                      <p className="text-base sm:text-lg font-bold">Bread</p>
+                      <p className="text-lg sm:text-xl font-bold text-white">₹91</p>
                       <p className="text-xs text-gray-400">3 liters quantity</p>
                       <button className="mt-2 w-full py-1 bg-green-500 hover:bg-green-600 text-white rounded text-sm">Select</button>
                     </div>
@@ -383,10 +415,10 @@ function Dashboard() {
           </div>
 
           {/* Bottom Row */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4 sm:mt-6">
             {/* Recipe Assistant */}
-            <div className="bg-gray-800 rounded-xl p-6">
-              <h2 className="text-xl font-semibold mb-4">Recipe Assistant</h2>
+            <div className="bg-gray-800 rounded-xl p-4 sm:p-6">
+              <h2 className="text-lg sm:text-xl font-semibold mb-4">Recipe Assistant</h2>
               <div className="space-y-3 mb-4">
                 <div className="bg-gray-700 rounded-lg p-3">
                   <p className="text-sm text-gray-300">Add four oranges...</p>
@@ -413,15 +445,15 @@ function Dashboard() {
             </div>
 
             {/* Analytics Snapshot */}
-            <div className="bg-gray-800 rounded-xl p-6">
-              <h2 className="text-xl font-semibold mb-4">Analytics Snapshot</h2>
+            <div className="bg-gray-800 rounded-xl p-4 sm:p-6">
+              <h2 className="text-lg sm:text-xl font-semibold mb-4">Analytics Snapshot</h2>
               <p className="text-sm text-gray-400 mb-4">Food Usage This Month</p>
               <div className="flex items-end justify-between h-32">
                 {usageData.map((data) => (
                   <div key={data.week} className="flex flex-col items-center flex-1">
                     <div className="w-full flex justify-center mb-2">
                       <div
-                        className="w-12 bg-green-500 rounded-t"
+                        className="w-8 sm:w-12 bg-green-500 rounded-t"
                         style={{ height: `${data.value}%` }}
                       />
                     </div>
