@@ -34,7 +34,20 @@ function Header() {
   if (location.pathname === '/dashboard') {
     return null;
   }
+const getRemainingDays = (expiryDate) => {
+  const today = new Date();
 
+  const expiry = new Date(expiryDate);
+
+  const diffTime = expiry - today;
+
+  const diffDays = Math.ceil(
+    diffTime / (1000 * 60 * 60 * 24)
+  );
+
+  return diffDays;
+};
+  
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
