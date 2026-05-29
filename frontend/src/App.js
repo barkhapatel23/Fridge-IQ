@@ -20,6 +20,7 @@ function Header() {
     const savedTheme = localStorage.getItem('theme') || 'dark';
     setTheme(savedTheme);
     document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const toggleTheme = () => {
@@ -138,9 +139,13 @@ function Home() {
     const helloWorldApi = async () => {
       try {
         const response = await axios.get(`${API}/`);
-        console.log(response.data.message);
+        if (process.env.NODE_ENV === 'development') {
+          console.log(response.data.message);
+        }
       } catch (e) {
-        console.error(e, `errored out requesting / api`);
+        if (process.env.NODE_ENV === 'development') {
+          console.error(e, `errored out requesting / api`);
+        }
       }
     };
     helloWorldApi();

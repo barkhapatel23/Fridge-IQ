@@ -113,6 +113,12 @@ function Dashboard() {
     }));
   };
 
+  const STATUS_STYLES = {
+    fresh: 'bg-green-500/20 text-green-400',
+    expiring: 'bg-orange-500/20 text-orange-400',
+    low: 'bg-blue-500/20 text-blue-400'
+  };
+
   const CategoryCard = ({ title, items, icon: Icon, color, showAddBtn }) => (
     <div className="bg-gray-800 rounded-xl p-4 sm:p-6 border border-gray-700 hover:border-gray-600 transition">
       <div className="flex items-center justify-between mb-4">
@@ -147,13 +153,7 @@ function Dashboard() {
                 <p className="text-xs text-gray-400 truncate">Qty: {item.quantity} | Exp: {item.expiry}</p>
               </div>
               <span
-                className={`px-2 py-1 text-xs rounded-full flex-shrink-0 ${
-                  item.status === 'fresh'
-                    ? 'bg-green-500/20 text-green-400'
-                    : item.status === 'expiring'
-                    ? 'bg-orange-500/20 text-orange-400'
-                    : 'bg-blue-500/20 text-blue-400'
-                }`}
+                className={`px-2 py-1 text-xs rounded-full flex-shrink-0 ${STATUS_STYLES[item.status] || STATUS_STYLES.fresh}`}
               >
                 {item.status}
               </span>

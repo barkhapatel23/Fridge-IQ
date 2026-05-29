@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ChefHat, Send, Sparkles, Clock, Users, Zap } from 'lucide-react';
 
+const AI_RESPONSE_DELAY_MS = 1500;
+
 function RecipesAssistant() {
   const [messages, setMessages] = useState([
     {
@@ -71,7 +73,7 @@ function RecipesAssistant() {
       };
       setMessages(prev => [...prev, assistantMessage]);
       setIsTyping(false);
-    }, 1500);
+    }, AI_RESPONSE_DELAY_MS);
   };
 
   const handlePromptClick = (prompt) => {
