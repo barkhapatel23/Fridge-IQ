@@ -1,34 +1,56 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Package, 
   Bell, 
   ShoppingCart, 
   ChefHat, 
-  BarChart3, 
-  Clock, 
-  Map, 
   LogOut,
   Search,
   User,
-  CheckCircle,
   AlertTriangle,
-  TrendingDown
+  TrendingDown,
+  Plus,
+  Apple,
+  Salad,
+  ShoppingBag,
+  HelpCircle
 } from 'lucide-react';
 
 function Dashboard() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [inventory, setInventory] = useState([
-    { id: 1, name: 'Apples', quantity: 4, freshness: 'Fresh', expiry: '5 days', status: 'Good', icon: '🍎' },
-    { id: 2, name: 'Bananas', quantity: 4, freshness: 'Fresh', expiry: '5 days', status: 'Good', icon: '🍌' },
-    { id: 3, name: 'Oranges', quantity: 4, freshness: 'Medium', expiry: '2 days', status: 'Good', icon: '🍊' },
-    { id: 4, name: 'Meat', quantity: 2, freshness: 'Frozen', expiry: '2 days', status: 'Check Stock', icon: '🥩' },
-    { id: 5, name: 'Chicken Breasts', quantity: 2, freshness: 'Fair', expiry: '2 days', status: 'Good', icon: '🍗' },
-    { id: 6, name: 'Milk', quantity: 11, freshness: 'Fresh', expiry: '2 days', status: 'Good', icon: '🥛' },
-    { id: 7, name: 'Bread', quantity: 1, freshness: 'Fresh', expiry: '3 days', status: 'Good', icon: '🍞' }
-  ]);
+  const [theme, setTheme] = useState('dark');
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    setTheme(savedTheme);
+  }, []);
+
+  const [inventory, setInventory] = useState({
+    fruits: [
+      { id: 1, name: 'Apples', quantity: 8, expiry: '5 days', status: 'fresh' },
+      { id: 2, name: 'Bananas', quantity: 6, expiry: '2 days', status: 'expiring' },
+      { id: 3, name: 'Oranges', quantity: 10, expiry: '7 days', status: 'fresh' },
+      { id: 4, name: 'Strawberries', quantity: 2, expiry: '1 day', status: 'expiring' }
+    ],
+    vegetables: [
+      { id: 5, name: 'Carrots', quantity: 12, expiry: '6 days', status: 'fresh' },
+      { id: 6, name: 'Broccoli', quantity: 3, expiry: '4 days', status: 'fresh' },
+      { id: 7, name: 'Tomatoes', quantity: 8, expiry: '3 days', status: 'expiring' },
+      { id: 8, name: 'Lettuce', quantity: 1, expiry: '2 days', status: 'low' }
+    ],
+    packetItems: [
+      { id: 9, name: 'Milk', quantity: 2, expiry: '5 days', status: 'fresh' },
+      { id: 10, name: 'Cheese', quantity: 1, expiry: '20 days', status: 'low' },
+      { id: 11, name: 'Yogurt', quantity: 4, expiry: '7 days', status: 'fresh' },
+      { id: 12, name: 'Butter', quantity: 1, expiry: '30 days', status: 'low' }
+    ],
+    anonymous: [
+      { id: 13, name: 'Leftovers', quantity: 1, expiry: '1 day', status: 'expiring' }
+    ]
+  });
 
   const alerts = [
     { id: 1, message: 'Bananas are low stock', detail: 'Just seen last bananas', time: 'Today', severity: 'warning' },
@@ -36,10 +58,12 @@ function Dashboard() {
   ];
 
   const stats = {
-    fresh: 24,
-    expiringIn7Days: 24,
-    expiringIn3Days: 66,
-    lowStock: 3
+    fresh: [...inventory.fruits, ...inventory.vegetables, ...inventory.packetItems, ...inventory.anonymous]
+      .filter(item => item.status === 'fresh').length,
+    expiring: [...inventory.fruits, ...inventory.vegetables, ...inventory.packetItems, ...inventory.anonymous]
+      .filter(item => item.status === 'expiring').length,
+    lowStock: [...inventory.fruits, ...inventory.vegetables, ...inventory.packetItems, ...inventory.anonymous]
+      .filter(item => item.status === 'low').length
   };
 
   const usageData = [
@@ -54,10 +78,7 @@ function Dashboard() {
     { id: 'inventory', icon: Package, label: 'Inventory' },
     { id: 'alerts', icon: Bell, label: 'Alerts' },
     { id: 'auto-buy', icon: ShoppingCart, label: 'Auto Buy', path: '/auto-buy' },
-    { id: 'recipes', icon: ChefHat, label: 'Recipes', path: '/recipes' },
-    { id: 'analytics', icon: BarChart3, label: 'Analytics' },
-    { id: 'history', icon: Clock, label: 'History' },
-    { id: 'planner', icon: Map, label: 'Planner' }
+    { id: 'recipes', icon: ChefHat, label: 'Recipes', path: '/recipes' }
   ];
 
   const handleMenuClick = (item) => {
@@ -68,15 +89,80 @@ function Dashboard() {
     }
   };
 
+  const addAnonymousItem = () => {
+    const newItem = {
+      id: Date.now(),
+      name: 'New Item',
+      quantity: 1,
+      expiry: '7 days',
+      status: 'fresh'
+    };
+    setInventory(prev => ({
+      ...prev,
+      anonymous: [...prev.anonymous, newItem]
+    }));
+  };
+
+  const CategoryCard = ({ title, items, icon: Icon, color, showAddBtn }) => (
+    <div className="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-gray-600 transition">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center space-x-3">
+          <div className={`p-2 rounded-lg ${color}`}>
+            <Icon className="w-5 h-5 text-white" />
+          </div>
+          <h3 className="text-lg font-semibold text-white">{title}</h3>
+          <span className="text-xs text-gray-400">({items.length})</span>
+        </div>
+        {showAddBtn && (
+          <button
+            onClick={addAnonymousItem}
+            className="p-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition"
+            data-testid="add-anonymous-item-btn"
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+      <div className="space-y-2 max-h-64 overflow-y-auto">
+        {items.length === 0 ? (
+          <p className="text-sm text-gray-500 italic">No items</p>
+        ) : (
+          items.map(item => (
+            <div
+              key={item.id}
+              className="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700"
+            >
+              <div>
+                <p className="text-sm font-medium text-white">{item.name}</p>
+                <p className="text-xs text-gray-400">Qty: {item.quantity} | Exp: {item.expiry}</p>
+              </div>
+              <span
+                className={`px-2 py-1 text-xs rounded-full ${
+                  item.status === 'fresh'
+                    ? 'bg-green-500/20 text-green-400'
+                    : item.status === 'expiring'
+                    ? 'bg-orange-500/20 text-orange-400'
+                    : 'bg-blue-500/20 text-blue-400'
+                }`}
+              >
+                {item.status}
+              </span>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div className="flex h-screen bg-gray-900 text-white">
       {/* Sidebar */}
       <aside className="w-64 bg-gray-800 border-r border-gray-700 flex flex-col">
         <div className="p-6 border-b border-gray-700">
           <img 
-            src="https://customer-assets.emergentagent.com/job_fridge-iq-smart/artifacts/96jto0b7_Fridge%20IQ%20Text%20%281%29.png" 
+            src="https://customer-assets.emergentagent.com/job_fridge-iq-smart/artifacts/jdv4mlu2_Fridge%20IQ%20Text-white.png" 
             alt="Fridge IQ" 
-            className="h-8 w-auto"
+            className="h-10 w-auto"
           />
         </div>
 
@@ -102,23 +188,8 @@ function Dashboard() {
           })}
         </nav>
 
-        {/* Fridge Status */}
-        <div className="p-4 border-t border-gray-700">
-          <div className="bg-gray-700 rounded-lg p-4">
-            <div className="flex items-center space-x-3">
-              <div className="flex-shrink-0">
-                <CheckCircle className="w-8 h-8 text-green-400" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-white">Fridge Status</p>
-                <p className="text-xs text-green-400">Good</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Logout */}
-        <div className="p-4">
+        <div className="p-4 border-t border-gray-700">
           <button
             onClick={() => navigate('/')}
             className="w-full flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-gray-700 rounded-lg transition"
@@ -159,114 +230,81 @@ function Dashboard() {
             </div>
           </div>
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div className="bg-blue-500/20 border border-blue-500/30 rounded-xl p-6">
+          {/* Stats Grid - 3 boxes */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div className="bg-gradient-to-br from-green-500/20 to-green-600/20 border border-green-500/30 rounded-xl p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-blue-300 text-sm mb-1">Fresh Items</p>
+                  <p className="text-green-300 text-sm mb-1">Fresh Items</p>
                   <p className="text-3xl font-bold text-white">{stats.fresh}</p>
-                  <p className="text-xs text-blue-300 mt-1">within 30 days</p>
+                  <p className="text-xs text-green-300 mt-1">within 30 days</p>
                 </div>
-                <Package className="w-12 h-12 text-blue-400" />
+                <Package className="w-12 h-12 text-green-400" />
               </div>
             </div>
 
-            <div className="bg-orange-500/20 border border-orange-500/30 rounded-xl p-6">
+            <div className="bg-gradient-to-br from-orange-500/20 to-orange-600/20 border border-orange-500/30 rounded-xl p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-orange-300 text-sm mb-1">Expiring Soon</p>
-                  <p className="text-3xl font-bold text-white">{stats.expiringIn7Days}</p>
+                  <p className="text-3xl font-bold text-white">{stats.expiring}</p>
                   <p className="text-xs text-orange-300 mt-1">within 3 days</p>
                 </div>
                 <AlertTriangle className="w-12 h-12 text-orange-400" />
               </div>
             </div>
 
-            <div className="bg-red-500/20 border border-red-500/30 rounded-xl p-6">
+            <div className="bg-gradient-to-br from-blue-500/20 to-blue-600/20 border border-blue-500/30 rounded-xl p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-red-300 text-sm mb-1">Expiring Soon</p>
-                  <p className="text-3xl font-bold text-white">{stats.expiringIn3Days}</p>
-                  <p className="text-xs text-red-300 mt-1">within 3 days</p>
-                </div>
-                <AlertTriangle className="w-12 h-12 text-red-400" />
-              </div>
-            </div>
-
-            <div className="bg-green-500/20 border border-green-500/30 rounded-xl p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-green-300 text-sm mb-1">Low Stock</p>
+                  <p className="text-blue-300 text-sm mb-1">Low Stock</p>
                   <p className="text-3xl font-bold text-white">{stats.lowStock}</p>
-                  <p className="text-xs text-green-300 mt-1">within 3 days</p>
+                  <p className="text-xs text-blue-300 mt-1">Need to restock</p>
                 </div>
-                <TrendingDown className="w-12 h-12 text-green-400" />
+                <TrendingDown className="w-12 h-12 text-blue-400" />
               </div>
             </div>
           </div>
 
           {/* Main Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Inventory Overview */}
-            <div className="lg:col-span-2 bg-gray-800 rounded-xl p-6">
+            {/* Inventory Overview - 4 Categories */}
+            <div className="lg:col-span-2">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-semibold">Inventory Overview</h2>
+                <h2 className="text-2xl font-semibold">Inventory Overview</h2>
                 <button className="text-green-400 hover:text-green-300 text-sm">View All</button>
               </div>
               
-              {/* Table Tabs */}
-              <div className="flex space-x-4 mb-4 border-b border-gray-700">
-                <button className="px-4 py-2 text-sm font-medium text-green-400 border-b-2 border-green-400">Tea</button>
-                <button className="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white">Fruits</button>
-                <button className="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white">Category</button>
-                <button className="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white">Expiry</button>
-                <button className="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white">Connect</button>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <CategoryCard
+                  title="Fruits"
+                  items={inventory.fruits}
+                  icon={Apple}
+                  color="bg-red-500"
+                  showAddBtn={false}
+                />
+                <CategoryCard
+                  title="Vegetables"
+                  items={inventory.vegetables}
+                  icon={Salad}
+                  color="bg-green-500"
+                  showAddBtn={false}
+                />
+                <CategoryCard
+                  title="Packet Items"
+                  items={inventory.packetItems}
+                  icon={ShoppingBag}
+                  color="bg-blue-500"
+                  showAddBtn={false}
+                />
+                <CategoryCard
+                  title="Anonymous"
+                  items={inventory.anonymous}
+                  icon={HelpCircle}
+                  color="bg-gray-500"
+                  showAddBtn={true}
+                />
               </div>
-
-              {/* Inventory Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="text-left text-sm text-gray-400 border-b border-gray-700">
-                      <th className="pb-3">Item</th>
-                      <th className="pb-3">Quantity</th>
-                      <th className="pb-3">Freshness</th>
-                      <th className="pb-3">Expiry</th>
-                      <th className="pb-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-sm">
-                    {inventory.map((item) => (
-                      <tr key={item.id} className="border-b border-gray-700/50 hover:bg-gray-700/30">
-                        <td className="py-4">
-                          <div className="flex items-center space-x-3">
-                            <span className="text-2xl">{item.icon}</span>
-                            <span className="text-white">{item.name}</span>
-                          </div>
-                        </td>
-                        <td className="py-4 text-gray-300">{item.quantity}</td>
-                        <td className="py-4">
-                          <span className={`${
-                            item.freshness === 'Fresh' ? 'text-green-400' :
-                            item.freshness === 'Medium' ? 'text-yellow-400' :
-                            item.freshness === 'Fair' ? 'text-orange-400' :
-                            'text-blue-400'
-                          }`}>{item.freshness}</span>
-                        </td>
-                        <td className="py-4 text-gray-300">{item.expiry}</td>
-                        <td className="py-4">
-                          <span className="text-green-400">{item.status}</span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <button className="mt-4 text-green-400 hover:text-green-300 text-sm">
-                + From Best Inventory →
-              </button>
             </div>
 
             {/* Right Column */}
@@ -291,7 +329,9 @@ function Dashboard() {
                         <div className={`p-2 rounded-full ${
                           alert.severity === 'urgent' ? 'bg-red-500/20' : 'bg-yellow-500/20'
                         }`}>
-                          {alert.severity === 'urgent' ? '⚠️' : '📦'}
+                          <AlertTriangle className={`w-4 h-4 ${
+                            alert.severity === 'urgent' ? 'text-red-400' : 'text-yellow-400'
+                          }`} />
                         </div>
                         <div className="flex-1">
                           <p className="text-sm font-medium text-white">{alert.message}</p>
@@ -308,7 +348,7 @@ function Dashboard() {
 
                 {/* Quick Purchase Suggestions */}
                 <div className="mt-6 pt-6 border-t border-gray-700">
-                  <h3 className="text-sm font-semibold mb-4">Milk will expire Mints scuf</h3>
+                  <h3 className="text-sm font-semibold mb-2">Milk will expire soon</h3>
                   <p className="text-xs text-gray-400 mb-4">Eco price bundle</p>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-gray-700 rounded-lg p-3 text-center">
@@ -340,16 +380,26 @@ function Dashboard() {
               <div className="space-y-3 mb-4">
                 <div className="bg-gray-700 rounded-lg p-3">
                   <p className="text-sm text-gray-300">Add four oranges...</p>
-                  <button className="mt-2 px-4 py-1 bg-green-500 hover:bg-green-600 text-white rounded text-sm">Cook!</button>
+                  <button 
+                    onClick={() => navigate('/recipes')}
+                    className="mt-2 px-4 py-1 bg-green-500 hover:bg-green-600 text-white rounded text-sm"
+                  >
+                    Cook!
+                  </button>
                 </div>
-                <p className="text-sm text-gray-400">Ver older entries</p>
+                <p className="text-sm text-gray-400">View older entries</p>
                 <div className="flex flex-wrap gap-2">
                   <span className="px-3 py-1 bg-gray-700 rounded-full text-xs">Fruit Salad</span>
                   <span className="px-3 py-1 bg-gray-700 rounded-full text-xs">Banana Smoothie</span>
-                  <span className="px-3 py-1 bg-gray-700 rounded-full text-xs">Veg Combo-re</span>
+                  <span className="px-3 py-1 bg-gray-700 rounded-full text-xs">Veg Combo</span>
                 </div>
               </div>
-              <button className="text-green-400 hover:text-green-300 text-sm">View More →</button>
+              <button 
+                onClick={() => navigate('/recipes')}
+                className="text-green-400 hover:text-green-300 text-sm"
+              >
+                View More →
+              </button>
             </div>
 
             {/* Analytics Snapshot */}
