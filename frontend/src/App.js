@@ -219,7 +219,7 @@ function Home() {
               <img 
                 src="https://customer-assets.emergentagent.com/job_fridge-iq-smart/artifacts/m2z8k8zr_frigde.png"
                 alt="Smart Fridge with AI"
-                className="w-full h-auto rounded-3xl shadow-2xl object-contain"
+                className="w-full h-auto object-contain mix-blend-lighten"
                 style={{ maxHeight: '600px' }}
               />
             </div>

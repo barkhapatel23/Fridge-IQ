@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Package, 
@@ -22,6 +22,8 @@ function Dashboard() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [theme, setTheme] = useState('dark');
+  const inventoryRef = useRef(null);
+  const alertsRef = useRef(null);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -84,6 +86,12 @@ function Dashboard() {
   const handleMenuClick = (item) => {
     if (item.path) {
       navigate(item.path);
+    } else if (item.id === 'inventory') {
+      setActiveTab(item.id);
+      inventoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (item.id === 'alerts') {
+      setActiveTab(item.id);
+      alertsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
       setActiveTab(item.id);
     }
@@ -159,11 +167,13 @@ function Dashboard() {
       {/* Sidebar */}
       <aside className="w-64 bg-gray-800 border-r border-gray-700 flex flex-col">
         <div className="p-6 border-b border-gray-700">
-          <img 
-            src="https://customer-assets.emergentagent.com/job_fridge-iq-smart/artifacts/jdv4mlu2_Fridge%20IQ%20Text-white.png" 
-            alt="Fridge IQ" 
-            className="h-10 w-auto"
-          />
+          <Link to="/">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_fridge-iq-smart/artifacts/jdv4mlu2_Fridge%20IQ%20Text-white.png" 
+              alt="Fridge IQ" 
+              className="h-10 w-auto cursor-pointer hover:opacity-80 transition"
+            />
+          </Link>
         </div>
 
         <nav className="flex-1 p-4 space-y-2">
@@ -269,7 +279,7 @@ function Dashboard() {
           {/* Main Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Inventory Overview - 4 Categories */}
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2" ref={inventoryRef}>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-2xl font-semibold">Inventory Overview</h2>
                 <button className="text-green-400 hover:text-green-300 text-sm">View All</button>
@@ -310,7 +320,7 @@ function Dashboard() {
             {/* Right Column */}
             <div className="space-y-6">
               {/* Alerts */}
-              <div className="bg-gray-800 rounded-xl p-6">
+              <div className="bg-gray-800 rounded-xl p-6" ref={alertsRef}>
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-xl font-semibold">Alerts</h2>
                   <button className="text-green-400 hover:text-green-300 text-sm">View All</button>
