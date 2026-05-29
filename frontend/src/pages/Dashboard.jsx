@@ -417,8 +417,8 @@ function Dashboard() {
               <h2 className="text-xl font-semibold mb-4">Analytics Snapshot</h2>
               <p className="text-sm text-gray-400 mb-4">Food Usage This Month</p>
               <div className="flex items-end justify-between h-32">
-                {usageData.map((data, index) => (
-                  <div key={index} className="flex flex-col items-center flex-1">
+                {usageData.map((data) => (
+                  <div key={data.week} className="flex flex-col items-center flex-1">
                     <div className="w-full flex justify-center mb-2">
                       <div
                         className="w-12 bg-green-500 rounded-t"

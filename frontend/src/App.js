@@ -134,16 +134,15 @@ function Footer() {
 }
 
 function Home() {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
   useEffect(() => {
+    const helloWorldApi = async () => {
+      try {
+        const response = await axios.get(`${API}/`);
+        console.log(response.data.message);
+      } catch (e) {
+        console.error(e, `errored out requesting / api`);
+      }
+    };
     helloWorldApi();
   }, []);
 

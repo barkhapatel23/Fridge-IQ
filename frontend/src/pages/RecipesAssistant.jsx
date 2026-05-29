@@ -138,9 +138,9 @@ function RecipesAssistant() {
               {/* Quick Prompts */}
               <div className="px-6 py-3 border-t border-gray-200 dark:border-gray-700">
                 <div className="flex flex-wrap gap-2">
-                  {quickPrompts.map((prompt, index) => (
+                  {quickPrompts.map((prompt) => (
                     <button
-                      key={index}
+                      key={prompt}
                       onClick={() => handlePromptClick(prompt)}
                       className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 transition"
                     >
@@ -210,8 +210,8 @@ function RecipesAssistant() {
                           </span>
                         </div>
                         <div className="flex flex-wrap gap-1 mt-2">
-                          {recipe.ingredients.slice(0, 3).map((ing, idx) => (
-                            <span key={idx} className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs rounded-full">
+                          {recipe.ingredients.slice(0, 3).map((ing) => (
+                            <span key={ing} className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs rounded-full">
                               {ing}
                             </span>
                           ))}
