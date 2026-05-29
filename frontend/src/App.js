@@ -214,68 +214,14 @@ function Home() {
               </div>
             </div>
 
-            {/* Right Visual - Smart Fridge Representation */}
+            {/* Right Visual - Smart Fridge Image */}
             <div className="relative">
-              <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl p-8 shadow-2xl border border-gray-700">
-                {/* Fridge Screen Simulation */}
-                <div className="bg-gradient-to-br from-blue-900/50 to-purple-900/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-600">
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="text-2xl font-bold text-white">Smart Fridge AI</span>
-                    <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                  </div>
-                  
-                  {/* Feature Indicators */}
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between p-4 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-blue-500/30 rounded-lg flex items-center justify-center">
-                          <svg className="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                          </svg>
-                        </div>
-                        <span className="text-white font-medium">AI Detection</span>
-                      </div>
-                      <span className="text-green-400 text-sm">Active</span>
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-green-500/30 rounded-lg flex items-center justify-center">
-                          <svg className="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                          </svg>
-                        </div>
-                        <span className="text-white font-medium">Freshness Check</span>
-                      </div>
-                      <span className="text-green-400 text-sm">Good</span>
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-yellow-500/30 rounded-lg flex items-center justify-center">
-                          <svg className="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                          </svg>
-                        </div>
-                        <span className="text-white font-medium">Smart Alerts</span>
-                      </div>
-                      <span className="text-orange-400 text-sm">3 alerts</span>
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-purple-500/30 rounded-lg flex items-center justify-center">
-                          <svg className="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                          </svg>
-                        </div>
-                        <span className="text-white font-medium">Auto Buy</span>
-                      </div>
-                      <span className="text-blue-400 text-sm">Enabled</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <img 
+                src="https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?w=800&q=80"
+                alt="Smart Fridge"
+                className="w-full h-auto rounded-3xl shadow-2xl object-cover"
+                style={{ maxHeight: '600px' }}
+              />
 
               {/* Floating Stats */}
               <div className="absolute -bottom-6 -left-6 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-4 shadow-2xl border border-green-400">
