@@ -122,37 +122,12 @@ function Header() {
 }
 
 function Footer() {
-  const [theme] = useState(localStorage.getItem('theme') || 'dark');
-  
   return (
-    <footer className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="col-span-1 md:col-span-2">
-            <img 
-              src={theme === 'dark' 
-                ? "https://customer-assets.emergentagent.com/job_fridge-iq-smart/artifacts/jdv4mlu2_Fridge%20IQ%20Text-white.png"
-                : "https://customer-assets.emergentagent.com/job_fridge-iq-smart/artifacts/96jto0b7_Fridge%20IQ%20Text%20%281%29.png"
-              }
-              alt="Fridge IQ" 
-              className="h-12 w-auto mb-4"
-            />
-            <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-              AI-powered smart fridge management system that helps you reduce waste, save money, and simplify your life.
-            </p>
-          </div>
-          <div>
-            <h4 className="text-gray-900 dark:text-white font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-2">
-              <li><Link to="/" className="text-gray-600 dark:text-gray-400 hover:text-green-500 dark:hover:text-green-400 transition text-sm">Home</Link></li>
-              <li><Link to="/features" className="text-gray-600 dark:text-gray-400 hover:text-green-500 dark:hover:text-green-400 transition text-sm">Features</Link></li>
-              <li><Link to="/dashboard" className="text-gray-600 dark:text-gray-400 hover:text-green-500 dark:hover:text-green-400 transition text-sm">Dashboard</Link></li>
-            </ul>
-          </div>
-        </div>
-        <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-800 text-center text-gray-600 dark:text-gray-400 text-sm">
-          <p>&copy; 2025 Fridge IQ. All rights reserved.</p>
-        </div>
+    <footer className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 py-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <p className="text-gray-600 dark:text-gray-400 text-sm">
+          &copy; 2025 Fridge IQ. All rights reserved.
+        </p>
       </div>
     </footer>
   );
@@ -217,9 +192,9 @@ function Home() {
             {/* Right Visual - Smart Fridge Image */}
             <div className="relative flex justify-center items-center">
               <img 
-                src="https://customer-assets.emergentagent.com/job_fridge-iq-smart/artifacts/m2z8k8zr_frigde.png"
+                src="https://customer-assets.emergentagent.com/job_fridge-iq-smart/artifacts/4ndmzast_frigde.png"
                 alt="Smart Fridge with AI"
-                className="w-full h-auto object-contain mix-blend-lighten"
+                className="w-full h-auto object-contain"
                 style={{ maxHeight: '600px' }}
               />
             </div>
